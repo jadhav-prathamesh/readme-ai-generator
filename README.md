@@ -1,110 +1,146 @@
-# readme-ai-generator
+<div align="center">
 
-[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue)](https://www.python.org/downloads/) [![Apache License](https://img.shields.io/badge/license-Apache%202.0-green)](#license) [![PyPI](https://img.shields.io/badge/pypi-readme--ai--generator-orange)](https://pypi.org/project/readme-ai-generator/)
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f172a,50:6d28d9,100:a855f7&height=175&section=header&text=readme-ai-generator&fontSize=36&fontColor=ffffff&fontAlignY=38&desc=Claude-Powered%20CLI%20That%20Analyzes%20Codebases%20%26%20Drafts%20README.md%20Files&descSize=14&descColor=f3e8ff&descAlignY=63" width="100%" alt="readme-ai-generator Banner"/>
 
-An intelligent README.md generator powered by Claude AI. Analyze any codebase—local or remote—and automatically generate beautiful, production-ready documentation. Simply point it at your project, and let AI handle the rest.
+<br/>
 
-## ✨ Features
-- **AI-Powered Generation**: Uses Claude AI to intelligently analyze code and generate contextual README content
-- **Multi-Source Support**: Analyze local directories or clone and analyze GitHub repositories on the fly
-- **Smart Project Detection**: Automatically detects project type, dependencies, and key files (pyproject.toml, package.json, Cargo.toml, etc.)
-- **Interactive CLI**: User-friendly command-line interface with optional confirmation prompts
-- **Live Preview**: View generated README in a styled terminal panel before saving
-- **Batch Mode**: Use `--yes` flag to skip confirmations for automation workflows
-- **Flexible Output**: Save to custom file paths (default: README.md)
-- **Cross-Platform**: Full UTF-8 support on Windows, macOS, and Linux
+[![CI](https://github.com/jadhav-prathamesh/readme-ai-generator/actions/workflows/ci.yml/badge.svg?style=for-the-badge)](https://github.com/jadhav-prathamesh/readme-ai-generator/actions/workflows/ci.yml)
+[![Tests](https://img.shields.io/badge/tests-8%20passing-10b981?style=for-the-badge&logo=pytest&logoColor=white)](tests/)
+[![Explore the diagram](https://img.shields.io/badge/Explore%20the%20diagram-GitDiagram-6d28d9?style=for-the-badge&logo=mermaid&logoColor=white)](https://gitdiagram.com/jadhav-prathamesh/readme-ai-generator)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](pyproject.toml)
+[![License](https://img.shields.io/badge/License-Apache%202.0-f59e0b?style=for-the-badge)](LICENSE)
 
-## 🚀 Installation
-### Prerequisites
-- Python 3.10 or higher
-- An Anthropic API key (set via `ANTHROPIC_API_KEY` environment variable)
-- Git (for analyzing remote repositories)
+<br/>
 
-### Installation
+**Analyze any local directory or GitHub repository, preview the drafted Markdown in your terminal, and save a structured `README.md` using Claude.**
 
-**Via pip:**
-```bash
-pip install readme-ai-generator
+[📐 **Architecture**](#-architecture) &nbsp;·&nbsp;
+[⚙️ **Quick Start**](#-quick-start) &nbsp;·&nbsp;
+[🔧 **Configuration**](#-configuration) &nbsp;·&nbsp;
+[🧪 **Tests**](#-tests) &nbsp;·&nbsp;
+[⚠️ **Limitations**](#-limitations)
+
+</div>
+
+---
+
+## 🎯 The Problem
+
+Writing accurate READMEs from scratch takes time — and stale docs drift quickly from real code, dependencies, and CLI flags. `readme-ai-generator` scans a project's directory tree, manifests (`pyproject.toml`, `package.json`, etc.), and sampled source files, requests a structured JSON payload from Claude, renders a rich terminal preview, and writes the final `README.md` after confirmation (or automatically with `--yes`).
+
+---
+
+## 📐 Architecture
+
+```mermaid
+flowchart LR
+    classDef input fill:#334155,stroke:#94a3b8,color:#ffffff,stroke-width:1.5px
+    classDef proc fill:#1d4ed8,stroke:#93c5fd,color:#ffffff,stroke-width:1.5px
+    classDef ai fill:#6d28d9,stroke:#c4b5fd,color:#ffffff,stroke-width:2px
+    classDef out fill:#047857,stroke:#6ee7b7,color:#ffffff,stroke-width:1.5px
+
+    Target["Local Dir or<br/>GitHub URL"]:::input
+    CLI["cli.py<br/>readme-ai CLI"]:::proc
+    Ana["project_analyzer.py<br/>Tree, manifests &amp; samples"]:::proc
+    Gen["generator.py<br/>Claude JSON → Markdown"]:::ai
+    Prev["preview.py<br/>Rich terminal preview"]:::proc
+    Out["README.md<br/>(confirm or --yes)"]:::out
+
+    Target --> CLI --> Ana --> Gen --> Prev --> Out
 ```
 
-**From source:**
+---
+
+## ⚙️ Quick Start
+
 ```bash
 git clone https://github.com/jadhav-prathamesh/readme-ai-generator.git
 cd readme-ai-generator
-pip install -e .
-```
 
-### Setup
+python -m venv .venv
+source .venv/bin/activate          # Windows: .\.venv\Scripts\Activate.ps1
+pip install -e ".[dev]"
 
-1. Obtain an API key from [Anthropic](https://console.anthropic.com/)
-2. Set your API key:
-   ```bash
-   export ANTHROPIC_API_KEY="your-key-here"
-   ```
-   Or create a `.env` file in your project directory:
-   ```
-   ANTHROPIC_API_KEY=your-key-here
-   ```
+# Configure API key
+cp .env.example .env
+# Edit .env and set ANTHROPIC_API_KEY
 
-## 📖 Usage
-### Basic Usage
-
-**Generate README for current directory:**
-```bash
+# Interactive mode (prompts for path, previews, asks before saving)
 readme-ai
+
+# Non-interactive mode
+readme-ai --target . --output README.md --yes
 ```
 
-**Analyze a specific local directory:**
+> **Note:** Install directly from GitHub / local source — this package is **not** currently published on PyPI.
+
+### CLI Flags
+
+| Flag | Purpose |
+| :--- | :--- |
+| `-t`, `--target PATH_OR_URL` | Local directory or GitHub repo URL to analyze |
+| `-o`, `--output FILE` | Output Markdown path (default: `README.md`) |
+| `-y`, `--yes` | Skip confirmation prompts and overwrite automatically |
+| `-V`, `--version` | Print installed `readme-ai` version |
+
+---
+
+## 🔧 Configuration
+
+Copy `.env.example` to `.env`:
+
+| Variable | Required | Default | Purpose |
+| :--- | :---: | :--- | :--- |
+| `ANTHROPIC_API_KEY` | **Yes** | — | Anthropic API key for Claude |
+| `ANTHROPIC_MODEL` | No | `claude-sonnet-4-20250514` | Override Claude model ID (read dynamically at runtime) |
+| `ANTHROPIC_BASE_URL` | No | *(Anthropic default)* | Optional custom API base URL / proxy |
+| `ANTHROPIC_AUTH_TOKEN` | No | — | Optional proxy auth token |
+
+---
+
+## 🧪 Tests
+
 ```bash
-readme-ai --target ./my-project
+python -m pytest tests/ -v
 ```
 
-**Analyze a GitHub repository:**
-```bash
-readme-ai --target https://github.com/user/repo
+Covers local directory analysis, invalid/empty/non-existent target errors, CLI integration (mocked API), Markdown assembly, code-fence stripping, and `ANTHROPIC_MODEL` runtime override (`8 passed`).
+
+---
+
+## 📂 Project Structure
+
+```text
+.
+├── .github/workflows/ci.yml        # CLI smoke check + pytest (Python 3.12)
+├── readme_ai/
+│   ├── __init__.py
+│   ├── __main__.py
+│   ├── cli.py                      # Argparse CLI + safe temp-clone cleanup
+│   ├── generator.py                # Anthropic API client + JSON→Markdown builder
+│   ├── preview.py                  # Rich terminal Markdown preview
+│   └── project_analyzer.py         # Repo cloning, tree scan & manifest sampling
+├── tests/
+│   ├── test_analyzer.py
+│   ├── test_cli.py
+│   └── test_generator.py
+├── .env.example
+├── pyproject.toml                  # Apache-2.0 metadata & readme-ai entrypoint
+└── LICENSE                         # Apache License 2.0
 ```
 
-**Save to a custom output file:**
-```bash
-readme-ai --target ./my-project --output docs/README.md
-```
+## ⚠️ Limitations
 
-**Skip confirmation prompts (batch mode):**
-```bash
-readme-ai --target ./my-project --yes
-```
+- **Requires an Anthropic API key** (or compatible proxy) for live generation; tests mock the API call.
+- **Not published on PyPI** (install locally via `pip install -e .`).
+- **Always review generated docs:** LLM output can misstate project claims if source files are ambiguous — verify badges, metrics, and license lines before committing.
 
-### Command-Line Options
+---
 
-```bash
-readme-ai --help
-```
+<div align="center">
 
-- `-t, --target <path|url>`: Local directory or GitHub repository URL (default: current directory)
-- `-o, --output <path>`: Output file path (default: README.md)
-- `-y, --yes`: Skip confirmation prompts and proceed automatically
+Built by [Prathamesh Jadhav](https://github.com/jadhav-prathamesh) · [LinkedIn](https://www.linkedin.com/in/prathmesh--jadhav) · [Apache 2.0 License](LICENSE)
 
-### Running from Source
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:a855f7,50:6d28d9,100:0f172a&height=85&section=footer" width="100%" alt="Footer Wave"/>
 
-```bash
-python -m readme_ai --target ./my-project
-```
-
-## 🔌 API Reference
-**CLI Entry Point**: `readme-ai` command
-
-**Main Classes**:
-- `ProjectAnalyzer`: Analyzes local directories or clones remote GitHub repositories; samples code and metadata
-- `ReadmeGenerator`: Communicates with Anthropic API (Claude) to generate README JSON structure
-- `ReadmePreview`: Renders generated README in terminal with styled formatting
-
-**Generated README Structure** (JSON output from Claude):
-- `overview`: Project title with badges and description
-- `features`: Bulleted list of key features
-- `installation`: Step-by-step setup instructions
-- `usage`: Code examples and usage patterns
-- `api`: API/CLI endpoint documentation
-- `license`: License information
-
-## 📄 License
-Apache License 2.0. See the [LICENSE](LICENSE) file for details.
+</div>

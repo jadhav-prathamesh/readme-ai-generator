@@ -9,7 +9,8 @@ from typing import Any
 
 import anthropic
 
-CLAUDE_MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-4-20250514")
+DEFAULT_MODEL = "claude-sonnet-4-20250514"
+CLAUDE_MODEL = os.environ.get("ANTHROPIC_MODEL", DEFAULT_MODEL)
 
 SYSTEM_PROMPT = """You are an expert AI technical writer and documentation engineer.
 Your task is to analyze a codebase's directory structure, key metadata/manifest files, and sampled source code,
@@ -36,7 +37,8 @@ Do not hallucinate features. If something is unknown, infer it intelligently or 
 class ReadmeGenerator:
     """Generates README content using Claude."""
 
-    def __init__(self, api_key: str | None = None) -> None:
+    def __init__(self, api_key: str | None = None, model: str | None = None) -> None:
+        self.model = model or os.environ.get("ANTHROPIC_MODEL", DEFAULT_MODEL)
         if api_key:
             self.client = anthropic.Anthropic(api_key=api_key)
         else:
@@ -60,7 +62,7 @@ class ReadmeGenerator:
 
         try:
             response = self.client.messages.create(
-                model=CLAUDE_MODEL,
+                model=self.model,
                 max_tokens=4000,
                 system=SYSTEM_PROMPT,
                 messages=[{"role": "user", "content": prompt}],
