@@ -22,3 +22,17 @@ def test_build_markdown() -> None:
     assert "## 📖 Usage" in markdown
     assert "## 🔌 API Reference" not in markdown
     assert "## 📄 License" in markdown
+
+
+def test_strip_markdown_fences() -> None:
+    """Verify leading/trailing markdown code fences are removed."""
+    fenced = '```json\n{"overview": "# Hi"}\n```'
+    assert ReadmeGenerator._strip_markdown_fences(fenced) == '{"overview": "# Hi"}'
+
+
+def test_generator_reads_model_override_from_env(monkeypatch) -> None:
+    """Verify ANTHROPIC_MODEL env var is read at instantiation time."""
+    monkeypatch.setenv("ANTHROPIC_MODEL", "claude-test-model")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-placeholder-not-real")
+    gen = ReadmeGenerator()
+    assert gen.model == "claude-test-model"

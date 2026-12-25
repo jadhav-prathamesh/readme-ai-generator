@@ -114,35 +114,35 @@ def main() -> None:
             console.print("[yellow]Operation cancelled by user.[/yellow]")
             sys.exit(0)
 
-        # 2. Analyze the project
-        with console.status(
-            f"[cyan]Analyzing '{target_input}'...[/cyan]", spinner="dots"
-        ):
-            analyzer = ProjectAnalyzer(target_input)
-            try:
-                analyzer.prepare()
-                project_context = analyzer.analyze()
-            except (RuntimeError, ValueError, OSError) as e:
-                _exit_error(f"Analysis failed: {e}")
+        # 2. Analyze the project and generate README (always clean up temp clones)
+        analyzer = ProjectAnalyzer(target_input)
+        try:
+            with console.status(
+                f"[cyan]Analyzing '{target_input}'...[/cyan]", spinner="dots"
+            ):
+                try:
+                    analyzer.prepare()
+                    project_context = analyzer.analyze()
+                except (RuntimeError, ValueError, OSError) as e:
+                    _exit_error(f"Analysis failed: {e}")
 
-        console.print(
-            f"[green]✓[/green] Analysis complete — "
-            f"{len(project_context['manifests'])} manifest(s), "
-            f"{len(project_context['sample_files'])} source file(s) scanned."
-        )
+            console.print(
+                f"[green]✓[/green] Analysis complete — "
+                f"{len(project_context['manifests'])} manifest(s), "
+                f"{len(project_context['sample_files'])} source file(s) scanned."
+            )
 
-        # 3. Generate README using Claude
-        with console.status(
-            "[cyan]Generating README.md with Claude...[/cyan]", spinner="aesthetic"
-        ):
-            try:
-                generator = ReadmeGenerator()
-                readme_content = generator.generate(project_context)
-            except (RuntimeError, ValueError, OSError) as e:
-                _exit_error(f"Generation failed: {e}")
-
-        # Cleanup cloned remote repo if applicable
-        analyzer.cleanup()
+            # 3. Generate README using Claude
+            with console.status(
+                "[cyan]Generating README.md with Claude...[/cyan]", spinner="aesthetic"
+            ):
+                try:
+                    generator = ReadmeGenerator()
+                    readme_content = generator.generate(project_context)
+                except (RuntimeError, ValueError, OSError) as e:
+                    _exit_error(f"Generation failed: {e}")
+        finally:
+            analyzer.cleanup()
 
         # 4. Preview the generated Markdown
         render_preview(readme_content, project_context["project_name"])
