@@ -1,6 +1,10 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f172a,50:6d28d9,100:a855f7&height=175&section=header&text=readme-ai-generator&fontSize=36&fontColor=ffffff&fontAlignY=38&desc=Claude-Powered%20CLI%20That%20Analyzes%20Codebases%20%26%20Drafts%20README.md%20Files&descSize=14&descColor=f3e8ff&descAlignY=63" width="100%" alt="readme-ai-generator Banner"/>
+<img src="assets/banner.svg" width="100%" alt="readme-ai-generator Banner"/>
+
+<br/>
+
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1000&color=A855F7&center=true&vCenter=true&width=680&height=44&lines=Scan%20Local%20Directory%20or%20GitHub%20Repository;Structured%20Claude%20JSON%20-%3E%20Rich%20Terminal%20Preview;Safe%20Temp-Clone%20Cleanup%20%C2%B7%208%20Passing%20Tests" alt="readme-ai-generator Typing Animation"/>
 
 <br/>
 
@@ -141,6 +145,6 @@ Covers local directory analysis, invalid/empty/non-existent target errors, CLI i
 
 Built by [Prathamesh Jadhav](https://github.com/jadhav-prathamesh) · [LinkedIn](https://www.linkedin.com/in/prathmesh--jadhav) · [Apache 2.0 License](LICENSE)
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:a855f7,50:6d28d9,100:0f172a&height=85&section=footer" width="100%" alt="Footer Wave"/>
+<sub><em>Inspect manifests and source trees · preview before writing.</em></sub>
 
 </div>
